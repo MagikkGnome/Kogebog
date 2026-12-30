@@ -54,6 +54,15 @@ const starterRecipe={
  photo:'', favorite:false
 };
 if(!recipes.some(r=>r.id===starterRecipe.id || r.name.toLowerCase()==='krondyrryg på pillegrill'.toLowerCase())) recipes.unshift(starterRecipe);
+// Vildænder i stegepose – tilføjes automatisk én gang.
+const duckRecipe={
+ id:'vildaender-stegepose', name:'Vildænder i stegepose', category:'Vildt / Aftensmad', time:'2,5–3 timer ved 150 °C',
+ ingredients:['2 vildænder, rensede og duppede tørre','2 æbler i både (ca. 1 pr. and)','2 løg i både (ca. 1 pr. and)','Groft salt','1,5–2 dl vand til stegeposen','Kødsnor'],
+ steps:'1. Krydr og fyld: Gnid ænderne grundigt med groft salt både ind- og udvendigt. Fyld hver and med både fra 1 æble og 1 løg. Læg eventuelle rester ved siden af ænderne i stegeposen, og luk med kødsnor.\n\n2. Pak stegeposen: Læg ænderne i stegeposen med brystet nedad. Hæld 1,5–2 dl vand ved, og luk posen helt tæt med clipsen uden at klippe huller.\n\n3. Steg: Læg posen i et fad midt eller nederst i ovnen ved 150 °C (almindelig ovn) i 2,5–3 timer. Sørg for, at posen ikke rører ovnens varmelegemer eller sider, når den puster sig op.\n\n4. Sovs og hvile: Tag fadet ud, og klip forsigtigt posen op. Pas ekstra godt på den varme damp. Hæld stegeskyen over i en gryde til sovsen, og lad ænderne hvile i 10–15 minutter inden udskæring.',
+ photo:'', favorite:false
+};
+if(!recipes.some(r=>r.id===duckRecipe.id || r.name.toLowerCase()==='vildænder i stegepose')) recipes.unshift(duckRecipe);
+localStorage.setItem(KEY,JSON.stringify(recipes));
 let shopping=JSON.parse(localStorage.getItem(KEY+'-shopping')||'[]');
 let currentTab='recipes';
 const $=id=>document.getElementById(id);
