@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min kogebog</title>
+<style>
+:root{--ink:#24332d;--muted:#68756e;--paper:#fbfaf6;--card:#fff;--green:#365b49;--pale:#eaf0e9;--line:#e4e8e2;--accent:#d98b54}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#294b3c,#54735c);color:white;padding:34px 22px 28px}
+.wrap{max-width:1080px;margin:auto}h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 4px;letter-spacing:-.04em}header p{margin:0;color:#e4ece4}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.tab{border:1px solid #ffffff55;background:#ffffff16;color:white;border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit}.tab.active{background:white;color:var(--green);font-weight:700}
+main{max-width:1080px;margin:26px auto;padding:0 18px 60px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}.search{flex:1;min-width:220px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;font:inherit;background:white}.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--green);color:white;font:inherit;font-weight:650;cursor:pointer}.btn.secondary{background:var(--pale);color:var(--green)}.btn.small{padding:7px 11px;font-size:.9rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.recipe{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 3px 14px #253c2b08}.photo{height:155px;background:#e8ede7;display:flex;align-items:center;justify-content:center;color:#718075;font-size:2rem;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.recipe-body{padding:14px}.recipe h3{margin:0 0 5px;font-size:1.15rem}.muted{color:var(--muted);font-size:.92rem}.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}.heart{margin-left:auto;background:transparent;color:#a34c49;border:0;font-size:1.35rem;cursor:pointer}.empty{padding:32px;text-align:center;border:1px dashed #cbd5ca;border-radius:16px;color:var(--muted);background:#fff}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.panel h2{margin-top:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-weight:650;font-size:.92rem}input,textarea{width:100%;padding:11px 12px;border:1px solid #dce3db;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:110px;resize:vertical}.hint{font-size:.84rem;color:var(--muted)}.hidden{display:none!important}.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:22px}.detail img{width:100%;max-height:340px;object-fit:cover;border-radius:14px}.detail h2{margin-top:0}.listrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.listrow input{width:auto}.listrow.done span{text-decoration:line-through;color:#89948c}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+@media(max-width:650px){.formgrid,.detail{grid-template-columns:1fr}header{padding-top:25px}.photo{height:175px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Min kogebog <span aria-hidden="true">🥘</span></h1>
+<p>Familiens opskrifter – samlet ét sted.</p>
+<nav aria-label="Hovedmenu">
+<button class="tab active" data-tab="recipes">Opskrifter</button>
+<button class="tab" data-tab="favorites">Favoritter</button>
+<button class="tab" data-tab="shopping">Indkøbsliste <span id="shoppingCount"></span></button>
+<button class="tab" data-tab="add">＋ Tilføj opskrift</button>
+</nav></div></header>
+<main>
+<section id="recipesView">
+<div class="toolbar"><input id="search" class="search" placeholder="Søg efter opskrift eller ingrediens…" aria-label="Søg"><button class="btn secondary" id="clearSearch">Ryd søgning</button></div>
+<div class="topline"><div><h2 id="listTitle">Alle opskrifter</h2><div class="muted" id="recipeCount"></div></div></div>
+<div id="recipeGrid" class="grid"></div>
+</section>
+<section id="favoritesView" class="hidden"><h2>Favoritter ❤️</h2><div id="favoriteGrid" class="grid"></div></section>
+<section id="shoppingView" class="hidden"><div class="topline"><h2>Indkøbsliste</h2><button class="btn secondary" id="clearChecked">Fjern afkrydsede</button></div><div class="panel"><div id="shoppingItems"></div><p class="hint">Tilføj varer fra en opskrift, eller skriv dem direkte her.</p><div class="toolbar"><input id="newItem" class="search" placeholder="Fx mælk, æg eller tomater"><button class="btn" id="addItem">Tilføj vare</button></div></div></section>
+<section id="addView" class="hidden"><div class="panel"><h2 id="formTitle">Tilføj en opskrift</h2><form id="recipeForm"><input type="hidden" id="editId"><div class="formgrid">
+<div class="field full"><label for="name">Navn på retten *</label><input id="name" required placeholder="Fx Lasagne"></div>
+<div class="field"><label for="category">Kategori</label><input id="category" placeholder="Fx Aftensmad"></div>
+<div class="field"><label for="time">Tid</label><input id="time" placeholder="Fx 45 min"></div>
+<div class="field full"><label for="ingredients">Ingredienser (én pr. linje) *</label><textarea id="ingredients" required placeholder="500 g hakket oksekød&#10;1 løg&#10;2 dåser hakkede tomater"></textarea></div>
+<div class="field full"><label for="steps">Fremgangsmåde *</label><textarea id="steps" required placeholder="1. Hak løget…&#10;2. Brun kødet…"></textarea></div>
+<div class="field full"><label for="photo">Billede</label><input id="photo" type="file" accept="image/*"><div class="hint">Vælg et billede fra mobil eller computer. Det gemmes sammen med opskriften i denne browser.</div></div>
+</div><div class="actions"><button class="btn" type="submit">Gem opskrift</button><button class="btn secondary" type="button" id="cancelEdit">Annuller</button></div></form></div></section>
+<section id="detailView" class="hidden"></section>
+</main>
+<script>
+const KEY='min-kogebog-v1';
+let recipes=JSON.parse(localStorage.getItem(KEY)||'[]');
+// Starter recipe added by the cookbook owner; only insert it once.
+const starterRecipe={
+ id:'krondyrryg-pillegrill', name:'Krondyrryg på pillegrill', category:'Vildt / Grill', time:'Ca. 50–60 min. + 10–15 min. hvile',
+ ingredients:['Krondyrfilet','Salt','Peber','Frisk timian (valgfrit)','Olie til bruning','Smør til bruning'],
+ steps:'1. Forberedelse: Puds fileten helt fri for sølvhinder. Krydr med salt og peber, og bind eventuelt frisk timian omkring kødet.\n\n2. Røgning: Indstil pillegrillen på 100 °C. Giv fileten røg, indtil kernetemperaturen når 50 °C. Det tager typisk 35–45 minutter afhængigt af tykkelse og udetemperatur.\n\n3. Bruning: Tag fileten af grillen, og skru grillen helt op. Brun kødet hurtigt på alle sider i olie og smør på en støbejernspande eller stegeplade (alternativt på komfuret), cirka 1–2 minutter pr. side, til kernetemperaturen når 54–56 °C.\n\n4. Hvile: Lad kødet hvile utildækket eller under et viskestykke i 10–15 minutter, før det skæres i skiver.\n\nMetode: Reverse sear. Temperaturer og tider er vejledende og afhænger af kødets tykkelse og grillens forhold.\nKilder: https://www.backyardliving.dk/opskrifter/r-4491/roget-krondyrfilet\nhttps://www.facebook.com/klosterhedensvildt.dk/posts/klosterhedens-vildt-grilltips-m%C3%B8rbrad-af-sika-eller-krondyr-start-med-at-grille-/468199525730690/',
+ photo:'', favorite:false
+};
+if(!recipes.some(r=>r.id===starterRecipe.id || r.name.toLowerCase()==='krondyrryg på pillegrill'.toLowerCase())) recipes.unshift(starterRecipe);
+let shopping=JSON.parse(localStorage.getItem(KEY+'-shopping')||'[]');
+let currentTab='recipes';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(recipes));localStorage.setItem(KEY+'-shopping',JSON.stringify(shopping));updateCount()}
+function updateCount(){$('shoppingCount').textContent=shopping.length?`(${shopping.length})`:''}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(tab){currentTab=tab;['recipes','favorites','shopping','add','detail'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='recipes')renderRecipes();if(tab==='favorites')renderFavorites();if(tab==='shopping')renderShopping();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='add')resetForm();show(b.dataset.tab)}));
+function card(r){return `<article class="recipe"><div class="photo">${r.photo?`<img src="${r.photo}" alt="${esc(r.name)}">`:'🍽️'}</div><div class="recipe-body"><h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Opskrift')}${r.time?' · '+esc(r.time):''}</div><div class="actions"><button class="btn small" onclick="openRecipe('${r.id}')">Se opskrift</button><button class="heart" title="Favorit" aria-label="Favorit" onclick="toggleFavorite('${r.id}')">${r.favorite?'♥':'♡'}</button></div></div></article>`}
+function renderRecipes(){let q=$('search').value.toLowerCase().trim();let rows=recipes.filter(r=>(r.name+' '+r.category+' '+r.ingredients.join(' ')).toLowerCase().includes(q));$('recipeGrid').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">Ingen opskrifter fundet endnu. Tilføj din første opskrift med knappen øverst.</div>';$('recipeCount').textContent=`${rows.length} opskrift${rows.length===1?'':'er'}`;$('listTitle').textContent=q?'Søgeresultater':'Alle opskrifter'}
+function renderFavorites(){let rows=recipes.filter(r=>r.favorite);$('favoriteGrid').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">Du har ikke gemt nogen favoritter endnu. Tryk på ♡ ved en opskrift for at gemme den her.</div>'}
+function toggleFavorite(id){let r=recipes.find(x=>x.id===id);if(r){r.favorite=!r.favorite;save();renderRecipes();renderFavorites();if(currentTab==='detail')openRecipe(id)}}
+function openRecipe(id){let r=recipes.find(x=>x.id===id);if(!r)return;currentTab='detail';['recipes','favorites','shopping','add','detail'].forEach(x=>$(x+'View').classList.toggle('hidden',x!=='detail'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));$('detailView').innerHTML=`<div class="topline"><button class="btn secondary" onclick="show('recipes')">← Tilbage til opskrifter</button><button class="btn secondary" onclick="editRecipe('${id}')">Rediger</button></div><div class="panel detail"><div>${r.photo?`<img src="${r.photo}" alt="${esc(r.name)}">`:'<div class="photo" style="border-radius:14px">🍽️</div>'}</div><div><h2>${esc(r.name)}</h2><p class="muted">${esc(r.category||'')}${r.time?' · '+esc(r.time):''}</p><button class="btn secondary" onclick="toggleFavorite('${id}')">${r.favorite?'♥ Fjern favorit':'♡ Gem som favorit'}</button><h3>Ingredienser</h3><ul>${r.ingredients.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="btn" onclick="addIngredients('${id}')">＋ Tilføj ingredienser til indkøbsliste</button><h3>Fremgangsmåde</h3><div>${esc(r.steps).replace(/\n/g,'<br>')}</div></div></div>`;window.scrollTo({top:0,behavior:'smooth'})}
+function addIngredients(id){let r=recipes.find(x=>x.id===id);r.ingredients.forEach(i=>{if(!shopping.some(s=>s.text.toLowerCase()===i.toLowerCase()))shopping.push({id:crypto.randomUUID(),text:i,done:false})});save();alert('Ingredienserne er lagt på indkøbslisten.');}
+function renderShopping(){$('shoppingItems').innerHTML=shopping.length?shopping.map(i=>`<div class="listrow ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} onchange="toggleItem('${i.id}')"><span style="flex:1">${esc(i.text)}</span><button class="btn secondary small" onclick="removeItem('${i.id}')">Fjern</button></div>`).join(''):'<div class="empty">Indkøbslisten er tom.</div>'}
+function toggleItem(id){let i=shopping.find(x=>x.id===id);if(i)i.done=!i.done;save();renderShopping()}
+function removeItem(id){shopping=shopping.filter(x=>x.id!==id);save();renderShopping()}
+$('addItem').onclick=()=>{let v=$('newItem').value.trim();if(v){shopping.push({id:crypto.randomUUID(),text:v,done:false});$('newItem').value='';save();renderShopping()}}
+$('newItem').addEventListener('keydown',e=>{if(e.key==='Enter')$('addItem').click()});
+$('clearChecked').onclick=()=>{shopping=shopping.filter(x=>!x.done);save();renderShopping()};
+$('search').addEventListener('input',renderRecipes);$('clearSearch').onclick=()=>{$('search').value='';renderRecipes()};
+function resetForm(){$('recipeForm').reset();$('editId').value='';$('formTitle').textContent='Tilføj en opskrift'}
+function editRecipe(id){let r=recipes.find(x=>x.id===id);if(!r)return;resetForm();$('editId').value=id;$('name').value=r.name;$('category').value=r.category;$('time').value=r.time;$('ingredients').value=r.ingredients.join('\n');$('steps').value=r.steps;$('formTitle').textContent='Rediger opskrift';show('add')}
+function dataUrl(file){return new Promise((resolve,reject)=>{let fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(file)})}
+$('recipeForm').onsubmit=async e=>{e.preventDefault();let id=$('editId').value;let old=recipes.find(r=>r.id===id);let photo=old?.photo||'';let file=$('photo').files[0];if(file){try{photo=await dataUrl(file)}catch{alert('Billedet kunne ikke læses.');return}}let r={id:id||crypto.randomUUID(),name:$('name').value.trim(),category:$('category').value.trim(),time:$('time').value.trim(),ingredients:$('ingredients').value.split('\n').map(x=>x.trim()).filter(Boolean),steps:$('steps').value.trim(),photo,favorite:old?.favorite||false};if(id)recipes=recipes.map(x=>x.id===id?r:x);else recipes.unshift(r);try{save()}catch(err){alert('Opskriften kunne ikke gemmes. Billedet er muligvis for stort. Prøv et mindre billede.');return}resetForm();show('recipes')};
+$('cancelEdit').onclick=()=>{resetForm();show('recipes')};
+updateCount();renderRecipes();
+</script>
+</body></html>
